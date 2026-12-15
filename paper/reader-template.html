@@ -1,0 +1,62 @@
+<script id="replyjson" type="application/json">PANELDATA</script>
+<script>
+(function(){
+function show(){
+const data=JSON.parse(document.getElementById("replyjson").textContent);
+const target=document.querySelector("#reply-reader");
+if(!target) return;
+const keys=[["base","Inkling Base"],["sft","Supervised"],["ppo4k","PPO 4k"],["ppo104k","PPO 104k"],["dpo4k","DPO 4k"],["dpo104k","DPO 104k"],["human","Human DPO"]];
+const stops={eos:'End token',turn:'New speaker',limit:'96-token limit'};
+target.innerHTML='<div class="tools"><label class="prefix-field">Prefix<select id="choose-prompt"></select></label><label>Draw<select id="choose-draw"><option value="1">First</option><option value="2">Second</option></select></label><label>Checkpoint<select id="choose-fit"><option value="">Final</option><option value="-equal">Equal KL</option></select></label></div><div class="questiontext"></div><div class="cmp-row"><div class="fixed-title">Inkling Base</div><select aria-label="First comparison model" id="left-model"></select><select aria-label="Second comparison model" id="right-model"></select></div><div class="cmp-row answers" aria-live="polite"></div><div class="rdfooter"><button type="button" class="prev">← Previous</button><span></span><button type="button" class="next">Next →</button></div>';
+const $=s=>target.querySelector(s);
+const pre=$('#choose-prompt'),draw=$('#choose-draw'),fit=$('#choose-fit'),left=$('#left-model'),right=$('#right-model');
+const toggle=document.createElement("label");
+toggle.className="show-third";
+toggle.innerHTML='<input id="show-third" type="checkbox" checked> Show a third model';
+$('.questiontext').after(toggle);
+const third=$('#show-third');
+for(const item of data.slice(0,64))pre.add(new Option(item.id+' · '+item.text.replace(/\s+/g,' ').slice(0,92),item.id));
+for(const [k,name] of keys.slice(1)){left.add(new Option(name,k));right.add(new Option(name,k))}
+function paint(){
+const item=data[+pre.value-1+(+draw.value-1)*64];
+$('.questiontext').textContent=item.text;
+$('.answers').replaceChildren();
+target.classList.toggle('paired',!third.checked);
+right.hidden=!third.checked;
+for(const key of (third.checked?['base',left.value,right.value]:['base',left.value])){
+const a=item.a[key+(['base','sft'].includes(key)?'':fit.value)];
+const col=document.createElement('div');
+const label=document.createElement('span');
+label.className="end-label";
+label.textContent=stops[a[1]];
+const txt=document.createElement("div");
+txt.textContent=a[0]||'⟨empty⟩';
+col.append(label,txt); $('.answers').appendChild(col);
+}
+$('.rdfooter span').textContent=item.id+" / 64  ·  "+(item.mode==='chat'?'Chat':'Literal continuation');
+$('.prev').disabled=item.id===1; $('.next').disabled=item.id===64;
+}
+$('.prev').onclick=()=>{pre.value=+pre.value-1;paint()};
+$('.next').onclick=()=>{pre.value=+pre.value+1;paint()};
+for(const el of [pre,fit,draw,left,right,third])el.addEventListener("change",paint);
+function jump(n,a,b,z){pre.value=n;left.value=a;third.checked=!!b;right.value=b||'human';fit.value=z;draw.value="1";paint()}
+jump(1,'ppo104k','human','');
+const anchors=[[50,'sft','ppo104k'],[50,'sft','human'],[17,'ppo4k','ppo104k'],[17,'dpo104k','human'],[1,'ppo4k','ppo104k'],[1,'dpo4k','human'],[33,'ppo104k','human'],[29,'sft','human'],[32,'ppo104k','human'],[10,'ppo4k','dpo4k','-equal'],[49,'ppo104k','dpo4k']];
+document.querySelectorAll('main .voices').forEach((v,i)=>{
+const pair=v.querySelectorAll("th").length===2;
+const a=pair?[Number(v.previousElementSibling.textContent.match(/Prefix (\d+)/)[1]),'sft']:anchors.shift();
+if(!a)return;
+const b=document.createElement('button');b.className='readmore';b.type='button';
+b.textContent=(pair?'Both draws for prefix ':'Full responses for prefix ')+a[0];
+b.onclick=()=>{jump(a[0],a[1],a[2],a[3]||'');target.scrollIntoView({block:"start"});pre.focus({preventScroll:true});};
+v.insertAdjacentElement('afterend',b);
+});
+const start=document.querySelector('header#title-block-header');
+if(start){const a=document.createElement("a");a.className="go-to-reader";a.href="#compare-the-complete-replies";a.textContent="Supplementary responses";start.appendChild(a);
+const repo=document.querySelector('#replication-link a');
+if(repo){repo.parentElement.remove();repo.className="go-to-reader";repo.style.marginInlineStart="1.25rem";start.appendChild(repo)}
+}
+}
+if(document.readyState==='loading')document.addEventListener("DOMContentLoaded",show);else show();
+})();
+</script>

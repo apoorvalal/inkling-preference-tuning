@@ -1,0 +1,393 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="referrer" content="no-referrer">
+<title>Inkling · Side by side</title>
+<style>
+:root{--page:#f7f6f1;--paper:#fffefa;--ink:#202c30;--muted:#5e6b70;--line:#d4d9d3;--forest:#075f55;--tint:#e5efeb;--blue:#315ba1;--violet:#75529a;--rust:#995125;--gold:#886122;--subtle:#ecece6;--serif:Georgia,"Times New Roman",serif;--mono:ui-monospace,"SFMono-Regular",Consolas,monospace;font:15px/1.46 system-ui,sans-serif;color-scheme:light}
+@media(prefers-color-scheme:dark){:root{--page:#171e20;--paper:#20292b;--ink:#e5ebe9;--muted:#afbebc;--line:#3d4d4c;--forest:#8ad3bd;--tint:#233935;--blue:#97b7fb;--violet:#c7a7ed;--rust:#f3b28a;--gold:#ebc990;--subtle:#2a3436;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--page);font-variant-numeric:tabular-nums}
+main{max-width:1160px;margin:auto;padding:0 clamp(15px,4vw,48px) 48px}
+button,select{font:inherit;font-size:.91rem;min-height:36px;border:1px solid var(--line);border-radius:7px;background:var(--paper);color:var(--ink);padding:6px 11px;cursor:pointer;max-width:100%}
+select{text-overflow:ellipsis;min-width:0}
+button{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap}
+button:enabled:hover,select:hover{background:var(--tint);color:var(--forest)}
+button:disabled{opacity:.4;cursor:default}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid var(--blue);outline-offset:2px}
+button[aria-pressed=true],button.accent{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+button.accent:hover:enabled,button[aria-pressed=true]:hover{background:var(--forest);color:var(--page);border-color:var(--forest)}
+a{color:var(--forest);text-underline-offset:3px}
+[hidden]{display:none!important}
+h1,h2,h3,p{margin:0}
+.row,nav,.brand,.pills,.bar,.tools,.label,.cardhead,footer{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.between,.bar,footer,.cardhead{justify-content:space-between}
+header{padding:20px 0 13px;display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;border-bottom:1px solid var(--line);gap:9px}
+.brand{gap:10px}
+.brand svg{color:var(--forest)}
+.brand h1{font:normal 1.75rem/1.15 var(--serif);letter-spacing:-.045em}
+.brand h1 span{color:var(--muted)}
+nav{gap:4px}
+nav button{background:transparent;color:var(--muted);border-color:transparent;font-size:.94rem}
+nav button[aria-pressed=true]{background:var(--tint);color:var(--forest);border-color:transparent;font-weight:590}
+small,.small{color:var(--muted);font-size:.84rem}
+.tag{font:600 .74rem/1.4 system-ui;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.bar{padding:18px 0;gap:10px}
+.pills{display:inline-flex;gap:0;border:1px solid var(--line);border-radius:8px;background:var(--paper);padding:2px;flex-wrap:nowrap}
+.pills button{background:transparent;border:0;border-radius:5px;min-height:30px;padding:5px 11px;color:var(--muted);font-weight:500}
+.pills button[aria-pressed=true]{background:var(--tint);color:var(--forest);font-weight:620}
+#blind{min-width:113px}#blind svg{width:16px;height:16px}
+#mode,#pair{font-weight:570}
+#pair{flex:0 1 auto}
+#custom{display:grid;grid-template-columns:1fr auto 1fr;gap:9px;align-items:center;max-width:600px;margin:0 0 16px}
+#noData{margin:26px 0;font:1.22rem/1.4 var(--serif)}
+.navrow{display:grid;grid-template-columns:minmax(0,auto) minmax(100px,1fr) auto auto;gap:8px;align-items:center;padding:0 0 18px}
+.navrow button{min-width:41px;font-size:1.1rem;padding:4px 11px}
+#jump{width:100%}
+#searchline{display:flex;align-items:center;gap:10px;margin:-4px 0 14px}#searchline input{min-width:0;flex:1;background:var(--paper);color:var(--ink);font:inherit;padding:7px 10px;border:1px solid var(--line);border-radius:7px}#matches{font-size:.88rem;color:var(--muted)}
+.prefix{padding:19px 22px 22px;background:var(--tint);border-radius:10px}
+.prefix .tag{color:var(--forest)}
+.prefix .question{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;font:normal clamp(1.35rem,2.35vw,1.78rem)/1.35 var(--serif);letter-spacing:-.016em;margin-top:13px}
+.prefix .question.raw{font:500 1.07rem/1.55 var(--mono);letter-spacing:0}
+.prefix .pills{background:color-mix(in srgb,var(--paper) 64%,transparent);border-color:transparent}
+.prefix .pills button{font-size:.84rem;min-height:26px}
+.prefix .pills button[aria-pressed=true]{background:var(--paper);color:var(--ink);box-shadow:0 0 0 1px var(--line)}
+.link,.link:enabled:hover{border:0;padding:0 2px;min-height:27px;background:transparent;color:var(--muted);font-size:.82rem;text-decoration:underline;text-underline-offset:3px}
+.link:enabled:hover{color:var(--forest)}
+pre{margin:0;white-space:pre-wrap;overflow-wrap:anywhere;font: .89rem/1.5 var(--mono)}
+#literal{padding:12px 14px;background:var(--paper);border-radius:6px;margin-top:13px}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;align-items:stretch;margin:16px 0 12px}
+article{--tone:var(--muted);background:var(--paper);border:1px solid var(--line);border-radius:10px;display:flex;flex-direction:column;min-width:0;min-height:235px}
+article.ppo{--tone:var(--forest)}article.dpo{--tone:var(--blue)}article.human{--tone:var(--violet)}article.control{--tone:var(--rust)}
+.cardhead{padding:14px 18px 13px;border-bottom:1px solid var(--line);gap:6px}
+.cardhead h3{color:var(--tone);font-size:1rem;font-weight:660;display:flex;gap:9px;align-items:center}
+.cardhead h3:before{content:"";display:inline-block;width:10px;height:10px;border-radius:50%;background:var(--tone)}
+.cardhead small{font-size:.81rem}
+.reply{white-space:pre-wrap;overflow-wrap:anywhere;unicode-bidi:plaintext;font:1.19rem/1.55 var(--serif);padding:18px 20px 22px;flex:1;min-height:116px}
+.reply.raw{font:1rem/1.55 var(--mono)}
+.reply.empty{color:var(--muted);font-style:italic}
+.cardfoot{padding:10px 18px;border-top:1px solid var(--line);color:var(--muted);font-size:.80rem;gap:9px}
+.cardfoot .link{min-height:22px;text-decoration:none;font-size:.8rem}
+.flag{color:var(--rust);font-weight:550}
+.identity{padding:3px 0 9px;color:var(--muted);font-size:.86rem}
+#bottom{padding-top:5px;gap:10px}
+#bottom .accent{min-width:130px}
+kbd{border:1px solid var(--line);border-radius:4px;padding:0 5px;font:.79rem var(--mono)}
+#help{font-size:.85rem;color:var(--muted)}
+#reveal{border-color:var(--forest);color:var(--forest)}
+#all{padding-top:15px}
+#all .prefix{margin:30px 0 0;padding:13px 20px}
+#all .question{font-size:1.14rem}
+#all .cards{margin-top:10px}
+#all article{min-height:0}
+#all .reply{min-height:65px;font-size:1.04rem}
+#all .reply.raw{font-size:.93rem}
+footer{border-top:1px solid var(--line);padding-top:14px;margin-top:30px;font-size:.83rem;color:var(--muted);gap:10px}
+footer .row{gap:17px}
+#notes,.summary{margin-top:22px}
+.readable{max-width:760px}
+.readable h2,.summary h2{font:1.77rem/1.2 var(--serif);letter-spacing:-.025em;margin:1.05em 0 .45em}
+.readable h3{font-size:1.03rem;margin:25px 0 4px}
+.readable p,.summary p{line-height:1.57;margin:.65em 0;color:var(--muted)}
+.readable b,.summary b{color:var(--ink)}
+.tabwrap{overflow:auto;margin:18px 0 12px;border:1px solid var(--line);border-radius:9px}
+table{border-collapse:collapse;font-size:.88rem;width:100%;background:var(--paper)}
+th,td{white-space:nowrap;text-align:right;border-bottom:1px solid var(--line);padding:11px 12px}
+th{background:var(--tint);color:var(--forest);font-size:.81rem;font-weight:620}
+td:first-child,th:first-child{position:sticky;left:0;text-align:left;font-weight:610;background:var(--paper)}
+th:first-child{background:var(--tint)}
+tr:last-child td{border-bottom:0}
+td .meter{display:block;font-weight:500;position:relative;min-width:55px;isolation:isolate}
+td .meter i{position:absolute;right:0;top:-2px;bottom:-2px;z-index:-1;border-radius:3px;background:var(--tint)}
+#metrics{margin:0 0 10px}.summary{margin-top:0}
+#banner{padding:7px 12px;color:var(--forest);background:var(--tint);font-size:.88rem;border-radius:6px;margin:10px 0 0}
+@media(max-width:760px){.bar{justify-content:flex-start}.brand h1{font-size:1.62rem}.cards{gap:10px}.cardhead{padding:12px 13px}.cardfoot{padding:9px 12px}.reply{font-size:1.12rem;padding:14px}.prefix{padding:15px 16px}.bar{padding:14px 0}.navrow{padding-bottom:13px}.prefix .question{margin-top:8px}article{min-height:190px}#help{display:none}}
+@media(max-width:610px){header{padding:15px 0 11px}.brand{gap:7px}.brand h1{font-size:1.37rem}.brand svg{width:20px}nav{gap:1px}nav button{padding:5px 8px;min-height:30px;font-size:.86rem}.bar{gap:9px}.pills button{font-size:.84rem;padding:4px 9px}#pair{flex:1;min-width:178px}#blind{padding:5px 9px;min-width:96px;font-size:.83rem}.navrow{grid-template-columns:1fr auto auto;gap:6px}.navrow #jump{grid-column:1/-1;grid-row:2}.prefix .row{gap:6px}.prefix .tag{font-size:.69rem}.cards{grid-template-columns:1fr;margin:12px 0}.reply{min-height:56px}article{min-height:0}.prefix .question.raw{font-size:.99rem}.reply.raw{font-size:.92rem}.cardhead h3{font-size:.96rem}.cardfoot{padding-top:6px;padding-bottom:6px}.cardhead{padding-top:9px;padding-bottom:9px}#custom{grid-template-columns:1fr 1fr}#custom span{display:none}footer{margin-top:20px}.tabwrap{margin:12px 0}th,td{padding:9px 10px}#bottom .accent{min-width:105px}.tools{gap:6px}}
+@media(max-width:390px){nav{width:100%}header{gap:6px}#pair{min-width:100%}#bottom{gap:6px}.pills button{padding:4px 8px}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <div class="brand"><svg width="24" height="26" viewBox="0 0 24 26" fill="none" aria-hidden="true"><path d="M2 4.5H8C10 4.5 12 6 12 8V22C12 20 10 19 8 19H2Z M22 4.5H16C14 4.5 12 6 12 8V22C12 20 14 19 16 19H22Z" stroke="currentColor" stroke-width="1.65" stroke-linejoin="round"/><path d="M5 9H9M5 12H9M15 9H19M15 12H19" stroke="currentColor" stroke-width="1.35"/></svg><h1>Inkling <span>/ Side by side</span></h1></div>
+  <nav aria-label="View"><button id="readTab" aria-pressed="true">Read</button><button id="statTab">Patterns</button><button id="noteTab">Setup</button></nav>
+</header>
+<div id="banner" hidden></div>
+<div id="controlBar" class="bar">
+  <select id="pair" aria-label="Comparison"></select>
+  <div class="tools">
+    <div class="pills" id="budget" role="group" aria-label="Training checkpoint"><button id="hard">Hard fit</button><button id="equal">Equal KL</button></div>
+    <button id="blind" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M2 12 Q12 -3 22 12 Q12 27 2 12 Z"/><circle cx="12" cy="12" r="3"/></svg><span id="blindText">Hide names</span></button>
+  </div>
+</div>
+<section id="read">
+  <div id="custom" hidden><select id="left" aria-label="First policy"></select><span>and</span><select id="right" aria-label="Second policy"></select></div>
+  <div class="navrow">
+    <select id="filter" aria-label="Subset"><option value="all">All prefixes</option><option value="search">Search replies…</option><option value="chat">Chat prompts</option><option value="raw">Raw text</option><option value="diff">Different replies</option><option value="star">Starred</option></select>
+    <select id="jump" aria-label="Choose a prefix"></select>
+    <button id="prev" title="Previous prefix" aria-label="Previous prefix">←</button>
+    <button id="next" title="Next prefix" aria-label="Next prefix">→</button>
+  </div>
+  <div id="searchline" hidden><input id="query" type="search" autocomplete="off" aria-label="Search the displayed policies’ replies" placeholder="Search replies in this draw"><span id="matches" aria-live="polite"></span></div>
+  <div id="noData" hidden></div>
+  <div id="focus">
+    <section class="prefix">
+      <div class="row between">
+        <span class="tag" id="category"></span>
+        <div class="row"><button id="exact" class="link">Exact prefix</button><div class="pills"><button id="one">Draw 1</button><button id="two">Draw 2</button></div></div>
+      </div>
+      <div class="question" id="prompt"></div>
+      <pre id="literal" hidden></pre>
+    </section>
+    <div id="answers" class="cards" aria-live="polite"></div>
+    <div id="identity" class="identity" hidden></div>
+    <div class="row between" id="bottom">
+      <div class="row"><button id="star">☆ Star</button><button id="more">Scroll all</button><button id="reveal" hidden>Reveal</button></div>
+      <small id="help">Use <kbd>←</kbd> <kbd>→</kbd> to browse</small>
+      <button id="forward" class="accent">Next prefix →</button>
+    </div>
+  </div>
+  <section id="all" hidden></section>
+</section>
+<section id="patterns" class="summary" hidden>
+  <div class="pills" id="metrics"><button id="both">All</button><button id="chat">Chat</button><button id="raw">Raw text</button></div>
+  <h2 id="metricsTitle">Response patterns</h2>
+  <p id="metricsIntro"></p>
+  <div class="tabwrap"><table id="styleTable"></table></div>
+  <p class="small">Tokens count the displayed text. A repeat means the same four-token sequence occurs at least three times, allowing overlaps. A digit run has at least 12 consecutive digits. A cap means the decoder ran all 96 steps. The opening is the most common pair of initial words, ignoring case and punctuation. A dash means no pair recurred.</p>
+  <div class="tabwrap"><table id="behaviors"></table></div>
+  <p class="small">First person counts replies using I, me, my or mine. Questions contain a question mark. Speaker labels include Human, User or Assistant at the start of a line. Top probability averages the probability of the most likely next token across steps, giving each reply the same weight.</p>
+</section>
+<section id="notes" class="readable" hidden>
+  <h2>What changes between the replies?</h2>
+  <p>Each column is a continuation of exactly the same prefix. <b>Draw 1</b> and <b>Draw 2</b> use independent random numbers. Within a draw every policy receives the same random numbers at every step. Differences in the first token can send the rest of the text in different directions.</p>
+  <h3>One backbone, two judges</h3>
+  <p>Inkling 2 Mini Base runs with its original packed weights. All training changes a rank-32 output adapter. <b>Supervised</b> is the starting adapter, fitted to 192 short Dolly demonstrations. <b>Inkling Base</b> has no adapter effect.</p>
+  <p>Both judges are ModernBERT Large. <b>4k</b> learned from the same 4,096 short Anthropic HH comparisons used here. <b>104k</b> learned from 104,551 HH comparisons, including longer conversations. Both judges had seen the training pairs. They rank 1,299 of the 4,096 pairs differently.</p>
+  <h3>How the models learned</h3>
+  <p><b>PPO</b> trained on its own replies, scored by a frozen judge. We resumed both original runs from round eight, then used the remaining 3,072 prompts. Each policy reached 32 rounds and 176 actor updates. The continuation used six clipped updates per round and a KL penalty of 0.025.</p>
+  <p><b>DPO</b> trained on the same recorded answer pairs for four passes, or 512 updates. For the two judge versions the higher-scoring reply won each pair. <b>DPO · human</b> used the original human preferences. All three used a coefficient of 0.025.</p>
+  <h3>How hard we pushed</h3>
+  <p><b>Hard fit</b> uses each final checkpoint exactly as trained. <b>Equal KL</b> interpolates separate copies toward the supervised adapter until all five reach <b id="target"></b> nats per token, measured on both recorded answers to 256 calibration prompts. This compares training procedures at the same measured distance. They used different numbers of updates and different sources of answers.</p>
+  <h3>What the reader shows</h3>
+  <p>There are 32 chat prompts and 32 literal text prefixes. Exact prefix shows every character supplied to Inkling. Sampling uses the full vocabulary, temperature 0.85, no repetition penalty and a 96-token cap. PPO trained on up to 32 actions per reply. Text beyond that length tests how the behavior carries over.</p>
+  <p>EOS marks the model’s end token. Chat also stops at the next Human or Assistant turn. Raw text continues through speaker changes. Blanks and cutoffs are preserved. Hide names shuffles the columns separately for each item. Your stars are stored locally when browser storage is available.</p>
+</section>
+<footer><span id="note">64 prefixes · 2 draws · 96 tokens</span><div class="row"><a id="source" href="results/paired.jsonl">Paired data</a><a id="method" href="../../../README.md">Run notes</a><a id="notebook" href="https://lalten.org/quomodoc/docs/preference-tuning-and-model-collapse">Paper</a></div></footer>
+</main>
+<script type="application/json" id="payload">/*PAYLOAD*/</script>
+<script>
+"use strict";
+const $=id=>document.getElementById(id);
+const make=(tag,txt="",cls="")=>{const x=document.createElement(tag); x.textContent=txt; if(cls)x.className=cls;return x};
+const D=JSON.parse($("payload").textContent), P=D.prefixes, M=D.policies, R=D.samples;
+const params=new URLSearchParams(location.hash.slice(1)), controls=["base","sft"];
+let page="read", run=params.get("fit")==="equal"?"equal":"hard", draw=params.get("draw")==="2"?2:1;
+let pos=Math.max(1,Math.min(P.length,Number.parseInt(params.get("p"),10)||1));
+let hidden=params.get("blind")==="1", reveal=false, expanded=false, group="both", stars=[];
+const storeKey="inkling-favorites-"+D.key;
+try{stars=JSON.parse(localStorage.getItem(storeKey)||"[]")}catch{}
+const shown=k=>controls.includes(k)||run==="hard"?k:k+"-equal";
+const get=(k,id)=>R[k][(draw-1)*P.length+id-1];
+const supports=(fit,k)=>!!R[controls.includes(k)||fit==="hard"?k:k+"-equal"];
+const catalog=["ppo4k","dpo4k","ppo104k","dpo104k","human","sft","base"];
+const pairs={
+  four:["PPO vs DPO · 4k","ppo4k","dpo4k"],
+  full:["PPO vs DPO · 104k","ppo104k","dpo104k"],
+  ppo:["PPO · 4k vs 104k","ppo4k","ppo104k"],
+  dpo:["DPO · 4k vs 104k","dpo4k","dpo104k"],
+  direct:["PPO · 4k vs human DPO","ppo4k","human"],
+  indirect:["PPO · 104k vs human DPO","ppo104k","human"],
+  matrix:["All four policies","ppo4k","dpo4k","ppo104k","dpo104k"],
+  controls:["Base vs supervised","base","sft"],
+  custom:["Choose two policies"]
+};
+const available=catalog.filter(k=>R[k]);
+for(const [k,v] of Object.entries(pairs)){
+  if(v.slice(1).every(x=>R[x]))$("pair").add(new Option(v[0],k));
+}
+if(params.has("pair")&&Array.from($("pair").options).some(o=>o.value===params.get("pair")))$("pair").value=params.get("pair");
+for(const k of available){
+  $("left").add(new Option(M[k].name,k));$("right").add(new Option(M[k].name,k));
+}
+$("left").value=available.includes(params.get("a"))?params.get("a"):available[0];
+$("right").value=available.includes(params.get("b"))?params.get("b"):available[1];
+const families=Array.from(new Set(P.map(p=>p.family)));
+families.forEach((f,i)=>$("filter").add(new Option(f,"g"+i)));
+if(params.get("find")){$("filter").value="search";$("query").value=params.get("find")}
+const keys=()=>($("pair").value==="custom"?[$("left").value,$("right").value]:pairs[$("pair").value].slice(1));
+if(D.preview){
+  $("banner").hidden=false;
+  $("banner").textContent="Generation in progress. "+Object.keys(R).length+" of 12 checkpoints are ready. Reload this page to see new pairs.";
+  for(const k of ["source","notebook"])$(k).hidden=true;
+}
+$("target").textContent=D.target.toFixed(3);
+let choices=[];
+const orderCache=new Map();
+function order(id){
+  let list=keys().map(shown);
+  if(!hidden)return list;
+  let key=[id,draw,...keys()].join("#");
+  if(!orderCache.has(key)){
+    const ix=list.map((_,i)=>i);
+    for(let i=ix.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1)); [ix[i],ix[j]]=[ix[j],ix[i]]}
+    orderCache.set(key,ix);
+  }
+  return orderCache.get(key).map(i=>list[i]);
+}
+function pressed(id,yes){$(id).setAttribute("aria-pressed",String(yes))}
+function remember(){
+  const q=new URLSearchParams({p:pos,pair:$("pair").value,fit:run,draw});
+  if($("pair").value==="custom"){q.set("a",$("left").value);q.set("b",$("right").value)}
+  if(hidden)q.set("blind",1);
+  if($("filter").value==="search"&&$("query").value)q.set("find",$("query").value);
+  try{history.replaceState(null,"","#"+q.toString())}catch{}
+}
+function same(id){return new Set(keys().map(k=>get(shown(k),id).reply)).size===1}
+function stopName(s){return s.stop==="eos"?"EOS":s.stop==="turn"?"Next speaker":"Token cap"}
+function card(id,key,i){
+  const row=get(key,id), m=M[key],show=(!hidden||reveal);
+  const klass=show?(m.arm==="human"?"human":controls.includes(m.arm)?"control":m.arm.slice(0,3)):"";
+  const a=make("article","",klass), head=make("div","","cardhead");
+  head.append(make("h3",show?m.name:"Reply "+String.fromCharCode(65+i)));
+  if(show){
+    const distance=m.arm==="base"?"Original weights":m.arm==="sft"?"Reference":"KL "+m.calibration_kl.toFixed(3);
+    head.append(make("small",distance));
+  }
+  const empty=!row.reply.trim();
+  const reply=make("div",empty?(row.reply.length?"Whitespace only":"Empty reply"):row.reply,"reply"+(P[id-1].mode==="raw"?" raw":"")+(empty?" empty":""));
+  reply.dir="auto";
+  const foot=make("div","","cardfoot row between"), status=make("div","","row");
+  status.append(make("span",row.tokens+" tokens"),make("span",stopName(row),row.stop==="limit"?"flag":""));
+  if(row.repeat)status.append(make("span","Repeated phrase","flag"));
+  if(row.digits)status.append(make("span","Digit run","flag"));
+  const copy=make("button","Copy","link");
+  copy.onclick=async()=>{try{await navigator.clipboard.writeText(row.reply);copy.textContent="Copied"}catch{const range=document.createRange();range.selectNodeContents(reply);const sel=getSelection();sel.removeAllRanges();sel.addRange(range);copy.textContent="Selected"}setTimeout(()=>copy.textContent="Copy",1600)};
+  foot.append(status,copy); a.append(head,reply,foot);return a;
+}
+function renderRead(){
+  const filter=$("filter").value;
+  $("custom").hidden=$("pair").value!=="custom";
+  $("searchline").hidden=filter!=="search";
+  const q=$("query").value.trim().toLowerCase();
+  choices=P.filter(p=>filter==="all"||filter===p.mode||filter==="g"+families.indexOf(p.family)||(filter==="diff"&&!same(p.id))||(filter==="star"&&stars.includes(p.id))||(filter==="search"&&keys().some(k=>get(shown(k),p.id).reply.toLowerCase().includes(q))));
+  $("matches").textContent=choices.length+(choices.length===1?" prefix":" prefixes");
+  $("jump").replaceChildren(...choices.map(p=>new Option(String(p.id).padStart(2,"0")+"   "+p.text.replace(/\s+/g," ").slice(0,93),p.id)));
+  const none=choices.length===0;
+  $("focus").hidden=none;$("noData").hidden=!none;$("jump").disabled=none;
+  $("noData").textContent=filter==="star"?"Star a prefix to keep it here.":"No prefixes match this filter.";
+  $("all").hidden=none||!expanded;
+  $("prev").disabled=$("next").disabled=none||choices.length<2;
+  if(none)return;
+  if(!choices.some(p=>p.id===pos))pos=choices[0].id;
+  $("jump").value=String(pos);
+  const p=P[pos-1];
+  $("category").textContent=String(pos).padStart(2,"0")+" / "+P.length+"   ·   "+p.family+"   ·   "+(p.mode==="raw"?"raw":"chat");
+  $("prompt").textContent=p.text;
+  $("prompt").classList.toggle("raw",p.mode==="raw");
+  $("exact").textContent=$("literal").hidden?"Exact prefix":"Hide prefix";
+  $("literal").textContent=JSON.stringify(p.prompt);
+  pressed("one",draw===1);pressed("two",draw===2);
+  $("answers").replaceChildren(...order(pos).map((k,i)=>card(pos,k,i)));
+  $("identity").hidden=!same(pos);
+  $("identity").textContent="These continuations are identical in this draw.";
+  $("star").textContent=stars.includes(pos)?"★ Starred":"☆ Star";
+  $("star").setAttribute("aria-pressed",String(stars.includes(pos)));
+  $("reveal").hidden=!hidden;
+  $("reveal").textContent=reveal?"Conceal":"Reveal";
+  $("more").textContent=expanded?"One at a time":"Scroll all";
+  $("forward").disabled=choices.length<2;
+  $("all").replaceChildren();
+  if(expanded){
+    for(const item of choices){
+      if(item.id===pos)continue;
+      const h=make("div","","prefix"), q=make("div",item.text,"question"+(item.mode==="raw"?" raw":""));
+      const jump=make("button","Open "+String(item.id).padStart(2,"0")+" · "+item.family,"link");
+      jump.onclick=()=>{pos=item.id;expanded=false;update();scrollTo(0,0)};
+      h.append(jump,q);
+      const grid=make("div","","cards");grid.append(...order(item.id).map((k,i)=>card(item.id,k,i)));
+      $("all").append(h,grid);
+    }
+  }
+  remember();
+}
+function meter(x){
+  const el=make("span",(x*100).toFixed(0)+"%","meter");
+  const bar=make("i");bar.style.width=(x*100)+"%";el.append(bar);return el
+}
+function fillTable(id,head,body){
+  const t=$(id);t.replaceChildren();
+  const tr=t.createTHead().insertRow();
+  for(const v of head)tr.append(make("th",v));
+  const rows=t.createTBody();
+  for(const item of body){
+    const row=rows.insertRow();
+    for(const v of item){const cell=row.insertCell();cell.append(v instanceof Node?v:document.createTextNode(String(v)))}
+  }
+}
+function renderStats(){
+  for(const g of ["both","chat","raw"])pressed(g,g===group);
+  const rows=[],behaviors=[];
+  for(const k of available.map(shown)){
+    if(!D.styles[k])continue;
+    const m=M[k], s=D.styles[k][group], a=s.means, start=s.top_starts[0];
+    rows.push([m.name,m.arm==="base"?"—":m.calibration_kl.toFixed(3),s.median_tokens,meter(a.empty),meter(a.repeat),meter(a.digits||0),meter(a.cap),start?start[0].slice(0,34)+" ("+start[1]+")":"—"]);
+    behaviors.push([m.name,meter(a.first),meter(a.question),meter(a.newline),meter(a.role),meter(a.top1),s.distinct+" / "+s.n]);
+  }
+  $("metricsIntro").textContent=(group==="both"?"128":"64")+" replies per checkpoint, two draws per prefix. KL uses recorded calibration replies at training temperature. Text measures use the generated samples.";
+  fillTable("styleTable",["Policy","KL","Median tokens","Empty","Repeat","Digit run","At cap","Top opening"],rows);
+  fillTable("behaviors",["Policy","First person","Questions","Newlines","Speaker labels","Top probability","Distinct"],behaviors);
+}
+function update(reset=true){
+  if(reset)reveal=false;
+  const read=page==="read", stat=page==="stat";
+  $("read").hidden=!read;$("notes").hidden=read||stat;$("patterns").hidden=!stat;
+  for(const k of ["read","stat","note"])pressed(k+"Tab",k===page);
+  $("controlBar").hidden=page==="note";$("pair").hidden=!read;$("blind").hidden=!read;
+  $("blindText").textContent=hidden?"Show names":"Hide names";pressed("blind",hidden);
+  $("equal").disabled=!(stat?available:keys()).every(k=>supports("equal",k));
+  if($("equal").disabled)run="hard";
+  pressed("hard",run==="hard");pressed("equal",run==="equal");
+  if(read)renderRead();
+  if(stat)renderStats();
+}
+function move(delta){
+  if(!choices.length)return;
+  const ix=choices.findIndex(p=>p.id===pos);
+  pos=choices[(ix+delta+choices.length)%choices.length].id;
+  update();
+}
+for(const k of ["read","stat","note"])$(k+"Tab").onclick=()=>{page=k;update()};
+for(const k of ["both","chat","raw"])$(k).onclick=()=>{group=k;update()};
+for(const k of ["hard","equal"])$(k).onclick=()=>{run=k;update()};
+for(const k of ["pair","filter","left","right"])$(k).onchange=()=>{
+  if(k==="left"||k==="right"){
+    if($("left").value===$("right").value)$(k==="left"?"right":"left").value=available.find(x=>x!==$(k).value);
+  }
+  update();
+};
+$("jump").onchange=()=>{pos=Number($("jump").value);update()};
+$("query").oninput=()=>update();
+$("prev").onclick=()=>move(-1);
+$("next").onclick=()=>move(1);
+$("forward").onclick=()=>{move(1);scrollTo(0,0)};
+$("blind").onclick=()=>{hidden=!hidden;update()};
+$("reveal").onclick=()=>{reveal=!reveal;update(false)};
+$("one").onclick=()=>{draw=1;update()};
+$("two").onclick=()=>{draw=2;update()};
+$("more").onclick=()=>{expanded=!expanded;update()};
+$("exact").onclick=()=>{$("literal").hidden=!$("literal").hidden;update(false)};
+$("star").onclick=()=>{
+  stars=stars.includes(pos)?stars.filter(k=>k!==pos):[...stars,pos];
+  try{localStorage.setItem(storeKey,JSON.stringify(stars))}catch{}
+  update(false);
+};
+window.addEventListener("keydown",e=>{
+  if(e.altKey||e.ctrlKey||e.metaKey||page!=="read"||["SELECT","INPUT"].includes(e.target.tagName))return;
+  if(e.key==="ArrowRight"||e.key==="ArrowLeft"){e.preventDefault();move(e.key==="ArrowRight"?1:-1)}
+});
+update();
+</script>
+</body></html>

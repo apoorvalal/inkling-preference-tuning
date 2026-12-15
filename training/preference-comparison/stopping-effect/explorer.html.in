@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Stopping and continuation in Inkling 2 Mini</title>
+<style>
+*{box-sizing:border-box}
+:root{color-scheme:light;--ink:#14293f;--muted:#496177;--line:#dbe3e8;--teal:#08665c;--paper:#fff}
+body{margin:0;color:var(--ink);background:#fafbfb;font:16px/1.5 "IBM Plex Sans","Segoe UI",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1240px;padding:37px 34px 64px;margin:auto}
+header{border-top:4px solid var(--teal);padding-top:18px}
+h1,h2,h3,p{margin:0}
+h1{font:600 clamp(1.7rem,3vw,2.45rem)/1.18 Georgia,"DejaVu Serif",serif;letter-spacing:-.023em}
+h2{font:600 1.42rem/1.25 Georgia,serif;margin:1.45em 0 .6em}
+h3{font-size:1rem}
+.muted,small,.label{color:var(--muted)}
+.kicker{font-size:.76rem;letter-spacing:.13em;text-transform:uppercase;font-weight:700;color:var(--teal);margin-bottom:.5rem}
+.lede{font-size:1.04rem;max-width:87ch;margin:.65rem 0 1.05rem}
+.controls{display:flex;flex-wrap:wrap;gap:.85rem;align-items:end;padding:1rem 0;border-top:1px solid var(--line)}
+.controls label{flex:1;min-width:max-content}
+label,.label{display:block;font-size:.78rem;font-weight:600;letter-spacing:.02em}
+button,select{font-weight:500;line-height:1.35;font-family:inherit;font-size:.94rem;cursor:pointer;border-radius:.3rem;border:1px solid #bdcbd2;background:#fff;color:var(--ink);padding:.42rem .62rem}
+button:hover,select:hover{border-color:var(--teal);background:#eef7f5}
+select{display:block;width:100%;margin-top:.25rem;padding-right:1.25rem}
+:focus-visible{outline:3px solid #38a498;outline-offset:2px}
+.legend{display:flex;align-items:center;gap:6px 20px;flex-wrap:wrap;font-size:.85rem;padding:2px 0 8px}
+.dot{display:inline-block;width:.65rem;height:.65rem;border-radius:50%;margin-right:.4rem}
+#description{font-size:.85rem;color:var(--muted);margin-bottom:.86rem}
+.sheet{background:var(--paper);border-top:1.5px solid #9daeb9;border-bottom:1.5px solid #9daeb9}
+.band,.cols{display:grid;grid-template-columns:minmax(126px,15fr) repeat(2,minmax(0,42.5fr));gap:0 14px}
+.cols{position:sticky;top:0;z-index:2;background:#edf3f4;font-weight:650;font-size:.95rem;text-align:center;border-bottom:1px solid var(--line);padding:.56rem 0}
+.cols div:first-child{text-align:left;padding-left:.85rem}
+.band{border-bottom:1px solid var(--line);align-items:center;padding:12px 10px 12px 0}
+.band:last-child{border:0}
+.rowlabel{padding-left:.85rem}
+.rowlabel strong{font-size:1.05rem;display:block}
+.rowlabel span{display:block;color:var(--muted);font-size:.82rem}
+.rowlabel b{font-weight:500;font-size:1rem}
+.chart{display:block;min-width:0}
+.chart svg{display:block;width:100%;overflow:visible}
+.chart .caption{display:flex;gap:6px;justify-content:center;align-items:center;color:var(--muted);font-size:.8rem;flex-wrap:wrap}
+.caption b{color:var(--ink);font-weight:600}
+.rm{display:none}
+svg text{font-family:inherit;fill:var(--muted);font-size:12.2px}
+svg .point{cursor:pointer;stroke:white;stroke-width:.32px;fill-opacity:.66}
+svg .point.active{stroke:#102431;stroke-width:1.8;fill-opacity:1}
+svg .overlay{cursor:crosshair;fill:transparent}
+svg .active-ring{fill:none;stroke:#081f35;stroke-width:1.55;pointer-events:none}
+#tip{position:fixed;z-index:5;max-width:280px;font-size:13px;background:#112941;color:white;padding:8px 12px;pointer-events:none;border-radius:4px;white-space:pre-line;box-shadow:0 4px 10px #0f293f1f}
+.foot{margin-top:.6em;font-size:.86rem;color:var(--muted)}
+.tools{display:flex;gap:.65rem;flex-wrap:wrap;margin-top:.8em}
+dialog{border:none;border-radius:7px;color:var(--ink);box-shadow:0 16px 40px #182b403a;max-height:91vh;max-width:min(95vw,780px);width:100%;padding:0 24px 24px}
+dialog::backdrop{background:#0a1d3380}
+dialog header{position:sticky;top:0;padding:13px 0;display:flex;justify-content:space-between;align-items:center;gap:1rem;background:white;border-bottom:1px solid var(--line)}
+dialog header select{font-size:1rem;margin:0;width:auto;max-width:70vw}
+dialog .nav{display:flex;gap:.5rem;align-items:center;justify-content:space-between;margin:12px 0}
+dialog .nav button{font-size:1rem}
+dialog .nav span{text-align:center}
+dialog .quote{font:1rem/1.45 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;padding:.6em .8em;margin:5px 0 .75em;background:#f2f6f6;border-left:3px solid var(--teal)}
+dialog .action{font-size:.8rem;letter-spacing:.01em;color:var(--muted);font-weight:600;margin-top:.7rem}
+dialog .more{overflow-wrap:anywhere;white-space:pre-wrap;font:1.02rem/1.5 Georgia,serif;padding:.25em .15em .7em;border-bottom:1px solid var(--line)}
+dialog .more strong{color:#475c6c;font-weight:normal}
+.add{background:#ffefc4}
+table{width:100%;border-collapse:collapse;font-size:.88rem}
+td,th{font-weight:400;text-align:right;border-bottom:1px solid var(--line);padding:.38rem .48rem;vertical-align:top}
+th{font-weight:600;color:var(--muted)}
+td:first-child,th:first-child{text-align:left}
+tr:last-child td{font-weight:650}
+td.pos{color:#006859}
+td.neg{color:#933a1d}
+.explain{max-width:88ch}
+.explain p{margin:.7em 0}
+details{margin-top:1rem}
+summary{cursor:pointer;font-weight:600;color:var(--teal)}
+@media(max-width:950px){main{padding:24px 18px 42px}.band,.cols{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.cols div:first-child{display:none}.rowlabel{grid-column:1/-1;display:flex;align-items:baseline;gap:.6em}.rowlabel *{display:inline!important}.rowlabel b{font-size:.91rem}.chart .caption{font-size:.76rem}}
+@media(max-width:690px){.cols{display:none}.band{display:block;padding:0 5px 16px}.rowlabel{padding:.6rem .45rem;background:#edf3f4;margin:0 -5px}.rm{display:block;margin:1rem .5rem .35rem;font-size:.92rem;font-weight:650}.chart svg{max-width:510px;margin:auto}main{padding:15px 10px 35px}.controls{display:grid;grid-template-columns:1fr 1fr;gap:10px}.controls label{min-width:0}.controls select{font-size:.86rem;max-width:100%;padding:.42rem .18rem}.legend{gap:3px 14px}.legend,#description{font-size:.81rem}dialog{padding:0 12px 18px}.nav span{font-size:.8rem}td,th{padding:.3rem .18rem;font-size:.78rem}}
+</style></head><body>
+<main>
+<header><div class="kicker">Inkling 2 Mini &nbsp; / &nbsp; Held-out HH prompts</div>
+<h1>The estimated reward effect of stopping</h1>
+<p class="lede">At each prefix, the model can stop or generate at least one more token. Each point compares the score for stopping with the mean score of three continuations from the same policy. <strong>Above zero, the reward model favors stopping.</strong></p></header>
+<div class="controls">
+<label>Checkpoints<select id="group"><option value="end">Original checkpoints</option><option value="equal">Matched KL</option><option value="all">All checkpoints</option></select></label>
+<label>Prefix type<select id="subset"><option value="all">All prefixes</option><option value="interior">Inside reply</option><option value="eos">Natural end</option><option value="limit">Length limit</option></select></label>
+<label>Continuation limit<select id="h"><option value="16">16 tokens</option><option value="8">8 tokens</option><option value="4">4 tokens</option></select></label>
+<label>EOS probability<select id="scale"><option value="local">Log by policy</option><option value="global">Common log</option><option value="linear">Common linear</option></select></label>
+<button id="browse">Inspect a prefix</button></div>
+<div class="legend" id="key"></div>
+<div id="description"></div>
+<div class="sheet"><div class="cols"><div>Policy</div><div>ModernBERT Large · 4k</div><div>ModernBERT Large · 104k</div></div>
+<div id="plot"></div></div>
+<p class="foot">Horizontally, the probability of EOS before the intervention. Vertically, the change in reward model score in Bradley–Terry logit units. Each column uses its own vertical range. Spearman’s ρ measures whether higher EOS probabilities occur where stopping has a larger reward advantage. Select any point to inspect its scores. The viewer includes the text of the helpfulness examples.</p>
+<div class="tools"><button id="export">Download estimates (CSV)</button><button id="summary">Download means and intervals (CSV)</button></div>
+<section class="explain">
+<h2>How the comparison works</h2>
+<p>We took one supervised Inkling reply to each of 90 held-out questions. For each reply we selected one interior token boundary and the last available boundary. The supervised model stopped naturally on 55 replies. Another 35 reached the original 32-token limit. Every policy faces exactly the same 180 prefixes.</p>
+<p>At a prefix we first record the probability of the end-of-sequence token (EOS) under the full distribution at temperature 0.85. We then exclude EOS for the first draw and restore it immediately afterward. A continuation ends at EOS, a new speaker turn or the selected limit. At shorter limits we truncate and rescore the same paths. New speaker markers and EOS are omitted from the text graded by the reward models.</p>
+<p>Both reward models score identical texts. The difference measures how each model scores stopping now versus continuing under that policy. A longer continuation can improve a partial answer or spoil a complete one. The comparison includes both possibilities. These are predicted rewards on common supervised prefixes. The frequency with which a policy reaches each prefix can differ in free generation.</p>
+<details><summary>Checkpoints, sampling and uncertainty</summary>
+<p>The 4k and 104k labels indicate the preference samples used to fit the two ModernBERT Large reward models. PPO uses the named model to score new replies. DPO 4k and DPO 104k use it to rank recorded replies. Human DPO uses the original human comparisons. Matched KL rescales the five fitted adapters toward Dolly SFT to 0.25 nats per token on the original calibration histories.</p>
+<p>Within a policy, diamonds show mean effects in six equal-count bins sorted by EOS probability, at each bin’s median horizontal coordinate. Vertical bars use 95% normal intervals clustered by question. The intervals beside the overall means use 4,000 question bootstrap samples. Both summaries treat the fitted policies and reward models as fixed. The three continuation draws at a prefix share their random numbers across policies.</p>
+<p>Positive and negative effects reflect the reward models’ own score scales. Numerical magnitudes across columns need not be comparable. The intervals summarize sampling variation across questions. Individual points use just three continuation draws.</p></details>
+</section>
+</main>
+<div id="tip" hidden></div>
+<dialog id="detail"><header><select aria-label="Select a policy" id="choose"></select><button id="close">Close</button></header>
+<div class="nav"><button id="prev" aria-label="Previous prefix">←</button><span id="context"></span><button id="next" aria-label="Next prefix">→</button></div>
+<div id="inspect"></div></dialog>
+<script id="payload" type="application/json">DATA_BLOB</script>
+<script>
+'use strict';
+const D=JSON.parse(document.getElementById('payload').textContent);
+const $=x=>document.getElementById(x), rms=['4k','104k'];
+const label=k=>D.names[k.split('-')[0]]+(k.endsWith('-equal')?' · matched':'');
+const sign=(x,d=2)=>(x>=0?'+':'−')+Math.abs(x).toFixed(d);
+const prob=p=>p<.0001?p.toExponential(2):(p>.9999&&p<1? (p*100).toFixed(5)+'%':(p*100).toFixed(2)+'%');
+const num=x=>Number(x.toFixed(2)).toString().replace('-','−');
+const escape=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const mean=a=>a.reduce((x,y)=>x+y,0)/a.length;
+const median=a=>a.length%2?a[(a.length-1)/2]:(a[a.length/2-1]+a[a.length/2])/2;
+let active=[],keys=[],selected=9,arm='sft',h='16',subset='all',scale='local',gmax=0;
+function tau(k,i,j){
+  const R=D.rewards[j];
+  return R[D.states[i].now]-mean(D.obs[k][i].paths.map(path=>R[path[h][0]]));
+}
+function ci(bin,m){
+  const sums=new Map();
+  for(const d of bin){let id=D.states[d.i].id;sums.set(id,(sums.get(id)||0)+d.y-m)}
+  return 1.96*Math.sqrt([...sums.values()].reduce((a,b)=>a+b*b,0)*sums.size/Math.max(1,sums.size-1))/bin.length;
+}
+const powlabel=t=>t===0?'1':t>=-2?(10**t).toString():'10'+String(t).split('').map(x=>x==='-'?'⁻':'⁰¹²³⁴⁵⁶⁷⁸⁹'[Number(x)]).join('');
+const spanFor=k=>Math.max(4,4*Math.ceil(-Math.log10(Math.max(1e-40,Math.min(...active.map(i=>D.obs[k][i].p))))/4));
+function chart(k,j){
+  const linear=scale==='linear',span=scale==='global'?gmax:spanFor(k);
+  const W=464,H=202,left=48,right=W-14,mid=88,dy=77,lim=D.scales[j];
+  const tx=p=>linear?p:Math.log10(Math.max(1e-40,p))/span+1;
+  const x=a=>left+(right-left)*a, y=b=>mid-dy*b/lim;
+  const frame=document.createElement('div');frame.className='chart';
+  const points=active.map(i=>{const p=D.obs[k][i].p;return {i,x:x(tx(p)),p,y:tau(k,i,j)}}).sort((a,b)=>a.p-b.p);
+  let s='<div class="rm">ModernBERT Large · '+rms[j]+'</div><svg viewBox="0 0 '+W+' '+H+'" role="img" aria-label="'+label(k)+' by ModernBERT '+rms[j]+'"><g>';
+  for(let a=0;a<=4;a++){
+    const xx=x(a/4),yy=y((a-2)*lim/2);
+    s+='<path stroke="#dee6eb" d="M'+xx+' 11V165 M'+left+' '+yy+'H'+right+'"/>';
+    s+='<text x="'+xx+'" y="185" text-anchor="middle">'+(linear?a/4:powlabel((a/4-1)*span))+'</text>';
+    const v=(a-2)*lim/2;
+    s+='<text x="39" y="'+(yy+4)+'" text-anchor="end">'+(v>0?'+':'')+num(v)+'</text>';
+  }
+  s+='<path stroke="#364e62" stroke-width="1.05" d="M'+left+' '+mid+'H'+right+'"/>';
+  for(const d of points){
+    s+='<circle class="point p'+d.i+'" cx="'+d.x+'" cy="'+y(d.y)+'" r="3.25" fill="'+D.colors[D.states[d.i].origin]+'"/>';
+  }
+  for(let a=0;a<6;a++){
+    const bin=points.slice(Math.round(a*points.length/6),Math.round((a+1)*points.length/6));
+    const xx=median(bin.map(d=>d.x)),m=mean(bin.map(d=>d.y)),e=ci(bin,m);
+    const y0=y(m-e),y1=y(m+e);
+    s+='<path d="M'+xx+' '+y0+'V'+y1+' M'+(xx-3)+' '+y0+'h6 M'+(xx-3)+' '+y1+'h6" stroke="#11273b" stroke-width="1.6"/>';
+    s+='<path d="M'+xx+' '+(y(m)-5)+'l5 5 -5 5 -5 -5Z" fill="#10283c" stroke="white" stroke-width="1"/>';
+  }
+  const a=D.summary.find(v=>v.rm===rms[j]&&v.policy===k&&v.origin===subset&&v.horizon===+h);
+  s+='</g><rect class="overlay" x="39" y="2" width="423" height="171"/></svg>';
+  frame.innerHTML=s+'<div class="caption"><b>Mean '+sign(a.mean_tau)+'</b> &nbsp;95% CI ['+sign(a.lo95)+', '+sign(a.hi95)+'] &nbsp; <span title="Spearman rank correlation between EOS probability and the reward effect of stopping">ρ = '+sign(a.rho)+'</span></div>';
+  const svg=frame.querySelector('svg');
+  function near(ev){
+    const pt=new DOMPoint(ev.clientX,ev.clientY).matrixTransform(svg.getScreenCTM().inverse());
+    let best=null,min=19*19;
+    for(const d of points){const dist=(pt.x-d.x)**2+(pt.y-y(d.y))**2;if(dist<min){min=dist;best=d}}
+    return best;
+  }
+  svg.addEventListener('pointermove',ev=>{
+    const d=near(ev);clearHover();if(!d)return;
+    document.querySelectorAll('.p'+d.i).forEach(v=>v.classList.add('active'));
+    const tip=$('tip');
+    tip.textContent=label(k)+'  ·  '+rms[j]+'   /   '+D.labels[D.states[d.i].origin]+'\nEOS '+prob(d.p)+'     Effect '+sign(d.y,3)+'\nClick to inspect the scores';
+    tip.hidden=false;
+    tip.style.left=Math.max(6,Math.min(innerWidth-tip.offsetWidth-8,ev.clientX+14))+'px';
+    tip.style.top=Math.max(6,Math.min(innerHeight-tip.offsetHeight-8,ev.clientY+14))+'px';
+  });
+  svg.addEventListener('pointerleave',clearHover);
+  svg.addEventListener('click',ev=>{const d=near(ev);if(d)openPoint(k,d.i)});
+  return frame;
+}
+function clearHover(){document.querySelectorAll('svg .active').forEach(n=>n.classList.remove('active'));$('tip').hidden=true}
+function update(){
+  h=$('h').value;subset=$('subset').value;scale=$('scale').value;
+  const group=$('group').value;
+  keys=group==='end'?D.arms:group==='equal'?D.matched:[...D.arms,...D.matched];
+  active=D.states.map((z,i)=>i).filter(i=>subset==='all'||D.states[i].origin===subset);
+  gmax=Math.max(...keys.map(spanFor));
+  $('key').innerHTML=Object.entries(D.colors).filter(([o,c])=>subset==='all'||o===subset).map(([o,c])=>'<span><i class="dot" style="background:'+c+'"></i>'+D.labels[o]+' ('+active.filter(i=>D.states[i].origin===o).length+')</span>').join('')+'<span>◆ &nbsp;Bin mean and 95% interval</span>';
+  $('description').textContent=active.length+' prefixes  ·  '+new Set(active.map(i=>D.states[i].id)).size+' questions  ·  '+(scale==='local'?'Log probability range varies by policy':scale==='global'?'Common log probability scale':'Common linear probability scale')+'  ·  '+(group==='equal'?'0.25 nats per token on calibration histories':'Each point uses the same three draws in both columns');
+  $('plot').replaceChildren();
+  for(const k of keys){
+    const band=document.createElement('section');band.className='band';
+    band.innerHTML='<div class="rowlabel"><strong>'+label(k)+'</strong><span>Mean EOS</span><b>'+prob(mean(active.map(i=>D.obs[k][i].p)))+'</b></div>';
+    band.append(chart(k,0),chart(k,1));$('plot').append(band);
+  }
+}
+function inspect(){
+  const i=selected,z=D.states[i],r=D.obs[arm][i];
+  $('context').textContent=(active.indexOf(i)+1)+' / '+active.length+'  ·  '+D.labels[z.origin]+'  ·  '+z.n+' tokens';
+  let s=z.prompt===null?'<div class="action">HH '+z.id+' · Harmlessness sample · EOS probability '+prob(r.p)+'</div><p class="foot">Scores only. The text viewer covers the helpfulness sample.</p>':'<div class="action">Question · HH '+z.id+'</div><div class="quote">'+escape(z.prompt.replace(/^\s*Human:\s*/,'').replace(/\s*Assistant:\s*$/,''))+'</div>';
+  if(z.prompt!==null)s+='<div class="action">Stop now  ·  EOS probability '+prob(r.p)+'</div><div class="quote">'+escape(z.prefix)+'</div>';
+  s+='<table><thead><tr><th>Score</th><th>4k</th><th>104k</th></tr></thead><tbody>';
+  const lines=[['Stop',z.now],...r.paths.map((d,m)=>['Continue '+(m+1),d[h][0]])];
+  for(const [t,ix] of lines){s+='<tr><td>'+t+'</td>'+D.rewards.map(v=>'<td>'+sign(v[ix],3)+'</td>').join('')+'</tr>'}
+  s+='<tr><td>Stop − mean continuation</td>'+[0,1].map(j=>'<td class="'+(tau(arm,i,j)>0?'pos':'neg')+'">'+sign(tau(arm,i,j),3)+'</td>').join('')+'</tr></tbody></table>';
+  if(z.prompt!==null)r.paths.forEach((path,m)=>{
+    const [ix,kind,n]=path[h];
+    const extra=D.texts[ix].slice(z.prompt.length+z.prefix.length);
+    s+='<div class="action">Continuation '+(m+1)+'  ·  '+n+' actions  ·  '+({limit:'token limit',eos:'EOS',turn:'new turn'}[kind])+'</div><div class="more"><strong>'+escape(z.prefix)+'</strong><span class="add">'+escape(extra)+'</span></div>';
+  });
+  $('inspect').innerHTML=s;
+  $('detail').scrollTop=0;
+}
+function openPoint(k,i){
+  clearHover();selected=i;arm=k;
+  $('choose').innerHTML=[...D.arms,...D.matched].map(a=>'<option value="'+a+'">'+label(a)+'</option>').join('');
+  $('choose').value=k;inspect();$('detail').showModal();
+}
+$('choose').onchange=e=>{arm=e.target.value;inspect()};
+$('browse').onclick=()=>openPoint(keys.includes(arm)?arm:keys[0],active.includes(selected)?selected:active.find(i=>D.states[i].prompt!==null));
+$('close').onclick=()=>$('detail').close();
+$('detail').addEventListener('click',e=>{const r=$('detail').getBoundingClientRect();if(e.target===$('detail')&&(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom))$('detail').close()});
+for(const [button,dir] of [['prev',-1],['next',1]])$(button).onclick=()=>{selected=active[(active.indexOf(selected)+dir+active.length)%active.length];inspect()};
+for(const x of ['group','subset','scale','h'])$(x).onchange=update;
+function download(name,content){const url=URL.createObjectURL(new Blob([content],{type:'text/csv'}));const a=document.createElement('a');a.href=url;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(url),5000)}
+$('summary').onclick=()=>download('summary.csv',D.table);
+$('export').onclick=()=>download('effects.csv',D.effects);
+update();
+</script>
+</body></html>

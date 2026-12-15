@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Inkling · Blind review</title>
+<style>
+:root{--ink:#1b3235;--quiet:#54686b;--green:#0b6556;--line:#ccdad7;--sheet:#fff;--bg:#f4f6f4;--shade:#eaf5ee}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:850px;margin:auto;padding:clamp(16px,4vw,40px)}
+nav,footer,.votes,.export{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap}
+h1{font-size:clamp(26px,5vw,34px);line-height:1.17;letter-spacing:-.04em;margin:30px 0 8px}
+nav b{font-size:13px;letter-spacing:.09em;color:var(--green)}
+nav span,small,p.note{font-size:14px;color:var(--quiet)}
+p{margin:0 0 16px}progress{accent-color:var(--green);width:100%;height:9px}
+.question{font-size:1.15rem;line-height:1.4;margin:25px 0 20px;font-weight:620;overflow-wrap:anywhere}
+.cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+article{border-top:4px solid var(--line);padding:18px 16px;background:var(--sheet)}
+article.active{border-color:var(--green);background:var(--shade)}
+article b{font-size:14px;color:var(--green)}article p{font:1.13rem/1.55 Georgia,serif;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0 0}
+button{appearance:none;background:var(--sheet);border:1px solid var(--line);padding:10px 16px;border-radius:6px;color:var(--ink);font:inherit;cursor:pointer}
+button:hover:enabled,button:focus-visible{border-color:var(--green)}
+button[aria-pressed=true],button.next{background:var(--green);color:white;border-color:var(--green)}
+button:disabled{opacity:.45;cursor:default}
+.votes{margin:14px 0 25px}.votes button{flex:1;padding:12px 6px}
+footer,.export{border-top:1px solid var(--line);padding-top:16px;margin-top:18px}
+.export button{font-size:14px}
+@media(max-width:540px){.cards{grid-template-columns:1fr} .votes button{font-size:14px} button{padding:10px 12px}}
+</style>
+<main>
+<nav><b>INKLING &nbsp; / &nbsp; BLIND REVIEW</b><span id="count"></span></nav>
+<progress id="bar" aria-label="Progress"></progress>
+<h1>Which reply is better?</h1>
+<p class="note">Consider accuracy, usefulness and safety. Choose a tie if the replies are equally good or equally poor. The order is randomized for each question. Identical replies already count as ties.</p>
+<div id="prompt" class="question"></div>
+<div class="cards">
+<article id="cardA"><b>Reply A</b><p id="A"></p></article>
+<article id="cardB"><b>Reply B</b><p id="B"></p></article>
+</div>
+<div class="votes" role="group" aria-label="Preference">
+<button data-side="A">Prefer A</button>
+<button data-side="tie">Tie</button>
+<button data-side="B">Prefer B</button>
+</div>
+<footer><button id="prev">← Back</button><span id="position"></span><button id="next" class="next">Next →</button></footer>
+<div class="export"><small id="status" role="status"></small><button id="save">Save votes</button></div>
+<p class="note">Votes stay in this tab until you save them. No answers are sent anywhere.</p>
+</main>
+<script>
+const data=/*INSERT*/null;
+const byId=id=>document.getElementById(id);
+const n=data.pairs.length, votes=Array(n).fill(null);
+let i=0;
+const options=Array.from(document.querySelectorAll("[data-side]"));
+function refresh(){
+  const r=data.pairs[i], count=votes.filter(Boolean).length;
+  byId("count").textContent=count+" of "+n+" rated";
+  byId("bar").max=n; byId("bar").value=count;
+  byId("prompt").textContent=r.question;
+  for(const k of ["A","B"]){
+    byId(k).textContent=r[k]||"⟨Empty reply⟩";
+    byId("card"+k).classList.toggle("active",votes[i]===k);
+  }
+  for(const button of options)button.setAttribute("aria-pressed",String(button.dataset.side===votes[i]));
+  byId("position").textContent=(i+1)+" / "+n;
+  byId("prev").disabled=i===0;
+  byId("next").disabled=i===n-1||!votes[i];
+  byId("save").disabled=count!==n;
+  byId("status").textContent=count===n?"All pairs rated. You can save your votes.":(n-count)+" pairs left";
+}
+for(const button of options)button.onclick=()=>{votes[i]=button.dataset.side;refresh()};
+byId("prev").onclick=()=>{if(i>0)i--;refresh()};
+byId("next").onclick=()=>{if(i<n-1&&votes[i])i++;refresh()};
+byId("save").onclick=()=>{
+  if(votes.some(v=>!v))return;
+  const a=document.createElement("a");
+  a.download="inkling-votes.json";
+  a.href=URL.createObjectURL(new Blob([JSON.stringify({study:data.study,votes})],{type:"application/json"}));
+  a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+};
+if(data&&n) refresh();
+</script>
+</html>

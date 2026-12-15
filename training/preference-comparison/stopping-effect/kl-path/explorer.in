@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stopping decisions and divergence from SFT · Inkling 2 Mini</title>
+<style>
+:root{--ink:#14293f;--sub:#435e70;--teal:#006f68;--line:#d3dfe1;--mist:#eff5f5;--tint:#f7fafa}
+*{box-sizing:border-box}html{background:white;color:var(--ink);font:16px/1.45 'IBM Plex Sans','Segoe UI',sans-serif;font-variant-numeric:tabular-nums}
+body{margin:0 auto;max-width:1200px;padding:26px clamp(15px,3vw,42px) 58px}
+header{border-top:3px solid var(--teal);padding-top:14px}
+nav,.hline,.options,.toggles,.legend,.panehead{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+nav,.hline,.panehead{justify-content:space-between}
+nav{font-size:14px}nav div{display:flex;gap:17px}
+a{color:var(--teal);text-underline-offset:3px}a:hover{text-decoration-thickness:2px}
+.kicker{font-size:12px;letter-spacing:.13em;text-transform:uppercase;font-weight:650;color:var(--teal)}
+h1,h2,h3,p{margin:0}h1,h2{font-family:Georgia,'Times New Roman',serif;font-weight:500;line-height:1.16}
+h1{font-size:clamp(28px,3.4vw,41px);letter-spacing:-.018em;margin:14px 0 6px}h2{font-size:25px}
+header p{font-size:17px;max-width:93ch}p{color:var(--sub)}
+h3{font-size:17px;font-weight:600;margin-bottom:2px}
+select,button{font:inherit;color:inherit;background:#fff;border:1px solid #a5b9be;border-radius:5px;padding:6px 9px;cursor:pointer;font-size:14px}
+button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,[tabindex]:focus-visible{outline:2px solid var(--teal);outline-offset:3px}
+input{accent-color:var(--teal);width:15px;height:15px;margin:0 5px 0 0;vertical-align:-2px}
+select{display:block;width:100%;margin-top:3px}
+.options{padding-top:14px;align-items:end;gap:12px}.options label{flex:1 0 auto;font-size:13px;font-weight:600;color:var(--sub)}select{font-weight:400;color:var(--ink)}.options label:nth-child(3){flex-grow:2}
+.toggles{gap:18px;font-size:14px;color:var(--sub);margin:10px 0}.toggles label{cursor:pointer}
+.legend{gap:5px;padding:9px 0;border-block:1px solid var(--line);margin-bottom:15px}
+.legend button{display:flex;align-items:center;gap:4px;font-size:14px;font-weight:550;padding:5px 7px;border:1px solid transparent;line-height:1}
+.legend button[aria-pressed=true]{background:var(--mist)}.legend button[aria-pressed=false]{color:#627889;text-decoration:line-through;background:white}.legend button[aria-pressed=false] svg{opacity:.35}
+.legend button:hover{border-color:#a2b7b7}.legend button#reset{color:var(--teal);margin-left:auto;text-decoration:underline;text-underline-offset:2px}
+.legend button:disabled{cursor:default}.panes{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:clamp(10px,2vw,30px)}
+.panehead{margin:10px 0 6px}.panehead p,.hint{font-size:14px;color:var(--sub)}
+.panel{min-width:0}.panel svg{display:block;width:100%;overflow:visible}.panel text{font-family:inherit;fill:var(--sub);font-size:12px}.panel .rm{font-size:15px;fill:var(--ink);font-weight:600}
+.point{cursor:crosshair}.point:focus{outline:none}.ring{display:none}.point:focus .ring,.point.active .ring{display:block}
+.readout{display:grid;grid-template-columns:1.5fr .75fr .85fr 1fr 1fr;column-gap:13px;row-gap:6px;border-inline-start:3px solid var(--teal);background:var(--tint);padding:8px 13px;margin:4px 0 17px;align-items:center;font-weight:600}
+.readout small{color:var(--sub);font-size:12.5px;font-weight:400;display:block}
+.mininote{font-size:14px;color:var(--sub);margin-top:6px}
+section + section,details{border-top:1px solid var(--line);margin-top:22px;padding-top:20px}
+.pair{display:flex;gap:10px;align-items:center;flex-wrap:wrap}.pair select{width:auto;font-size:14px}
+.table{overflow:auto;margin-top:12px;font-size:14px}table{border-collapse:collapse;text-align:right;width:100%;white-space:nowrap}tr{border-bottom:1px solid var(--line)}td,th{padding:7px 10px}
+th{font-size:13px;color:var(--sub);background:var(--tint)}thead th{position:sticky;top:0;z-index:1}
+tbody tr:hover{background:#f5fafa}td span{color:var(--sub);font-size:13px}td b{color:var(--ink);font-weight:600}
+.left{text-align:left}#rows{max-height:415px}.table button{color:var(--teal);border:none;padding:0 2px;text-decoration:underline;text-underline-offset:3px;background:none}
+summary{cursor:pointer;font-weight:600}details p{max-width:94ch;margin:9px 0;font-size:15px}
+#measure{margin:10px 0 7px;font-size:15px}#tip{pointer-events:none;position:fixed;display:none;z-index:5;background:var(--ink);color:white;font-size:13px;line-height:1.6;padding:8px 13px;box-shadow:0 3px 8px #14293f24;border-radius:5px}
+footer{margin:24px 0 0;display:flex;flex-wrap:wrap;gap:15px;font-size:14px}
+@media(max-width:880px){.options{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}.readout{font-size:14px}.readout small{font-size:12px}.readout{gap:8px;padding:8px}.panehead{gap:2px}body{padding-top:15px}.legend{gap:4px}.legend button{font-size:13px;padding:5px}.legend button#reset{margin-left:0}h2{font-size:23px}}
+@media(max-width:680px){.panes{grid-template-columns:1fr}.readout{grid-template-columns:1fr 1fr}.readout div:first-child{grid-column:1/-1}.options label{min-width:0}select{padding:6px 2px}.legend button{gap:2px}.hint{font-size:13px}.toggles{gap:5px 12px}.kicker{letter-spacing:.08em}nav{gap:5px}.panel{margin-top:7px}.hline{align-items:start}#tip{font-size:12px}}
+@media(max-width:420px){.options{grid-template-columns:1fr 1fr}.options label:nth-child(3),.options label:nth-child(4){grid-column:1/-1}select{padding:6px 5px}.legend button{font-size:12px}.toggles{font-size:13px}}
+</style>
+</head>
+<body>
+<header>
+<nav><span class="kicker">Inkling 2 Mini &nbsp; / &nbsp; Preference tuning</span><div><a href="updates.png">Training order</a><a href="kl-path.pdf">Figures (PDF)</a><a href="correlations.csv" download>Estimates (CSV)</a></div></nav>
+<h1>Stopping decisions and divergence from SFT</h1>
+<p id="finding">At the 16-token horizon, DPO has the higher rank correlation in every comparison with PPO at similar KL using the same training reward model. Most differences are small relative to their uncertainty. Farther from SFT, mean EOS probability falls before the rankings deteriorate.</p>
+</header>
+<main>
+<section>
+<div class="options">
+<label>Continuation horizon<select id="horizon"><option value="16">16 tokens</option><option value="8">8 tokens</option><option value="4">4 tokens</option></select></label>
+<label>Prefixes from SFT<select id="origin"><option value="all">All prefixes</option><option value="interior">Inside reply</option><option value="eos">Natural end</option><option value="limit">Length limit</option></select></label>
+<label>Components of the correlation<select id="mode"><option value="">Both vary by policy</option><option value="_sft_tau">Fix SFT continuations</option><option value="_sft_p">Fix SFT probabilities</option></select></label>
+<label>Training comparison<select id="focus"><option value="all">All policies</option><option value="4k">DPO &amp; PPO · 4k</option><option value="104k">DPO &amp; PPO · 104k</option><option value="human">Human DPO &amp; both PPOs</option><option value="dpo">All DPO policies</option><option value="ppo">Both PPO policies</option><option value="custom" hidden>Custom selection</option></select></label>
+</div>
+<div class="toggles"><label><input type="checkbox" id="unc">95% intervals</label><label><input type="checkbox" id="equal">Show interpolated policies at KL ≈ 0.25</label></div>
+<div class="legend" id="legend" aria-label="Show or hide individual policies"></div>
+<p id="measure"></p>
+<div class="panehead"><h3>PPO range</h3><p id="sample"></p></div>
+<div id="zoom" class="panes"></div>
+<p class="hint">Hover or focus a point to inspect it. Select it to keep its values below.</p>
+<div class="readout" id="readout"></div>
+<div class="panehead"><h3>Full training paths</h3><p>The shaded region covers the PPO range shown above.</p></div>
+<div id="full" class="panes"></div>
+<p class="mininote">Lines connect observed checkpoints in training order. KL can decrease between updates. The untuned base model is a separate reference. <span id="hollow"></span></p>
+</section>
+<section id="contrasts">
+<div class="hline"><h2>Paired differences at similar KL</h2><div class="pair"><select id="left" aria-label="DPO policy"><option value="dpo4k">DPO 4k</option><option value="dpo104k">DPO 104k</option><option value="human">Human DPO</option></select> minus <select id="right" aria-label="PPO policy"><option value="ppo4k">PPO 4k</option><option value="ppo104k">PPO 104k</option></select></div></div>
+<p class="mininote">Each PPO checkpoint is compared with the nearest sampled DPO checkpoint by KL. A negative difference in ρ favors PPO. Brackets give paired 95% intervals.</p>
+<div class="table" id="gaps"></div>
+</section>
+<details id="estimates"><summary>Individual checkpoint estimates</summary><div id="rows" class="table"></div></details>
+<details open>
+<summary>How to read the estimates</summary>
+<p>For each prefix, the estimated gain from stopping equals the reward for ending the reply immediately minus the mean reward from three continuations. The first new token must differ from EOS. The policy can then stop at any step. Both ModernBERT models score the same replies. A positive Spearman correlation means the policy tends to assign higher EOS probabilities where stopping has a larger reward advantage. At update 94 of DPO 4k, for example, both correlations are about 0.55 even though mean EOS probability has fallen to 0.053%.</p>
+<p>Each of 90 held-out Anthropic HH questions contributes one interior prefix and the final available prefix of a Dolly SFT reply. Of the latter, 55 preceded EOS and 35 reached the original length limit. At each checkpoint we use the same prefixes, sampling temperature of 0.85 and random draws. Pointwise intervals use 4,000 paired resamples of whole questions with ranks recomputed in each resample.</p>
+<p>KL is the average of KL(policy ‖ SFT) over the full vocabulary at 8,598 fixed token positions from a separate calibration sample, at temperature 1. Curves show the observed range for each policy. PPO reaches 0.557 nats per token with the 4k reward model and 0.503 with the 104k model.</p>
+<p>The 4k and 104k labels identify the training samples for the two reward models. DPO uses their rankings of archived pairs or the original human choices. PPO uses their scores for new replies. Each column identifies the evaluator. The first DPO epoch was replayed to recover intermediate updates. All three replays reproduced the saved end-of-epoch weights exactly.</p>
+<p>Fixing SFT continuations holds the estimated reward differences fixed and varies the EOS probabilities. Fixing SFT probabilities holds the EOS ranking fixed and varies the continuations. Each comparison changes just one of the two rankings.</p>
+</details>
+</main>
+<footer><a href="paired.csv" download>Paired differences (CSV)</a><a href="prefix-effects.csv" download>Prefix estimates (CSV)</a><a href="../index.html">Original stopping experiment</a><a href="README.md">Replication notes</a></footer>
+<div role="tooltip" id="tip"></div>
+<script>
+'use strict';
+const data=/*PANEL*/;
+const $=id=>document.getElementById(id), arms=data.arms, keys=Object.keys(arms), rms=['4k','104k'];
+const samples={all:keys,'4k':['dpo4k','ppo4k','sft'],'104k':['dpo104k','ppo104k','sft'],human:['human','ppo4k','ppo104k','sft'],dpo:['dpo4k','dpo104k','human','sft'],ppo:['ppo4k','ppo104k','sft']};
+const maxPPO=Math.max(...data.estimates.filter(r=>r.policy.startsWith('ppo')).map(r=>r.kl));
+let enabled=new Set(keys),pinned='sft',mode='',cur=[],map=new Map(),limits;
+const fixed=(x,n=2)=>x.toFixed(n).replace('-','−'),sg=x=>(x>0?'+':'')+fixed(x),pct=x=>x<.0001?(100*x).toExponential(1)+'%':fixed(100*x,2)+'%';
+const metric=r=>r['rho'+mode],lo=r=>r['lo'+mode],hi=r=>r['hi'+mode],ci=r=>'['+bound(lo(r))+', '+bound(hi(r))+']';
+const bound=x=>fixed(x,Math.abs(x)<.005 && x!==0 ? 3 : 2);
+const entry=(a,rm='4k')=>map.get(a+'_'+rm);
+const label=r=>r.source=='control'?'Reference':r.source=='interpolation'?'Interpolated':(r.policy.startsWith('ppo')?'Round ':'Step ')+r.step+(r.source==='endpoint'?' · final':'');
+const isCheck=r=>['endpoint','saved','replayed'].includes(r.source);
+function shape(a,x,y,n,hollow=false){
+ const [,c,m]=arms[a],style='fill="'+(hollow?'white':c)+'" stroke="'+(hollow?c:'white')+'" stroke-width="'+(hollow?1.9:1.1)+'"';
+ if(m==='X')return '<path d="M'+(x-n)+' '+(y-n)+'l'+2*n+' '+2*n+'m0 '+(-2*n)+'l'+(-2*n)+' '+2*n+'" stroke="'+c+'" stroke-width="2.9"/>';
+ if(m==='s')return '<rect x="'+(x-n)+'" y="'+(y-n)+'" width="'+n*2+'" height="'+n*2+'" '+style+'/>';
+ if(m==='D')return '<rect x="'+(x-n)+'" y="'+(y-n)+'" width="'+n*2+'" height="'+n*2+'" transform="rotate(45 '+x+' '+y+')" '+style+'/>';
+ return '<circle cx="'+x+'" cy="'+y+'" r="'+n+'" '+style+'/>';
+}
+function trace(a){return 'stroke="'+arms[a][1]+'" fill="none" stroke-width="2.15" '+(a.startsWith('ppo')?'stroke-dasharray="6 4"':'')}
+function legend(){
+ $('legend').innerHTML=keys.map(a=>'<button data-arm="'+a+'" aria-pressed="'+enabled.has(a)+'" '+(a==='sft'?'disabled':'')+'><svg width="28" height="16" aria-hidden="true">'+(keys.indexOf(a)<5?'<path d="M0 8H28" '+trace(a)+'/>':'')+shape(a,14,8,4.3)+'</svg>'+arms[a][0]+'</button>').join('')+'<button id="reset">Reset</button>';
+ document.querySelectorAll('[data-arm]').forEach(b=>b.onclick=()=>{
+   const a=b.dataset.arm;if(enabled.has(a))enabled.delete(a);else enabled.add(a);
+   $('focus').value='custom';draw();document.querySelector('[data-arm='+a+']').focus();
+ });
+ $('reset').onclick=()=>{enabled=new Set(keys);pinned='sft';$('focus').value='all';$('origin').value='all';$('horizon').value=16;$('mode').value='';$('unc').checked=$('equal').checked=false;$('left').value='dpo4k';$('right').value='ppo4k';draw()};
+}
+function detail(tag){
+ const r=entry(tag),s=entry(tag,rms[1]);if(!r)return;
+ document.querySelectorAll('.point').forEach(n=>n.classList.toggle('active',n.dataset.tag===tag));
+ const info=(val,sub)=>'<div>'+val+'<small>'+sub+'</small></div>';
+ $('readout').style.borderColor=arms[r.policy][1];
+ $('readout').innerHTML=info(arms[r.policy][0],label(r))+info(fixed(r.kl,4),'KL · nats/token')+info(pct(r.mean_eos),'Policy mean EOS')+
+   [r,s].map(z=>info('ρ '+sg(metric(z)),'RM '+z.rm+' &nbsp; '+ci(z))).join('');
+}
+function scale(rows,zoom){
+ const d=rows.filter(r=>!zoom||r.kl<=maxPPO);
+ let bottom=Math.min(...d.map(r=>$('unc').checked?lo(r):metric(r))),top=Math.max(...d.map(r=>$('unc').checked?hi(r):metric(r)));
+ if (zoom && bottom>.125 && top<.585) return [.10,.60,.10];
+ const step=(top-bottom>.71||!zoom) ? .2 : .1;
+ return [Math.max(-1,Math.min(0,Math.floor((bottom-.014)/step)*step)),Math.min(1,Math.max(.2,Math.ceil((top+.015)/step)*step)),step];
+}
+function panel(which,rm,range){
+ const zoom=which==='zoom',w=$(which).firstChild.getBoundingClientRect().width,h=w>420?298:264;
+ const L=49,R=w-13,T=37,B=h-47,span=zoom ? .60 : 5, [lower,upper,dy]=range;
+ const X=k=>L+k*(R-L)/span,Y=r=>T+(upper-r)*(B-T)/(upper-lower);
+ const items=cur.filter(z=>z.rm===rm&&(!zoom||z.kl<=maxPPO));
+ const text=(x,y,val,anchor='middle',cls='')=>'<text class="'+cls+'" x="'+x+'" y="'+y+'" text-anchor="'+anchor+'">'+val+'</text>';
+ const line=(x,y,u,v,c,width=1)=>'<path d="M'+x+' '+y+'L'+u+' '+v+'" stroke="'+c+'" stroke-width="'+width+'"/>';
+ let html='<svg role="group" aria-label="'+rm+' evaluator, '+(zoom?'PPO range':'all checkpoints')+'" viewBox="0 0 '+w+' '+h+'">'+text((L+R)/2,17,'Evaluated by RM '+rm,'middle','rm');
+ if(!zoom)html+='<rect x="'+L+'" y="'+T+'" width="'+(X(maxPPO)-L)+'" height="'+(B-T)+'" fill="#eaf2f2"/>'+line(X(maxPPO),T,X(maxPPO),B,'#94b0b6');
+ for(let i=0;i<=Math.round((upper-lower)/dy);i++){
+   let val=lower+i*dy;if(Math.abs(val)<.00001)val=0;
+   html+=line(L,Y(val),R,Y(val),val?'#dce5e7':'#8da1ad',val?1:1.22)+text(L-9,Y(val)+4,fixed(val,1),'end');
+ }
+ html+='<text transform="translate(12 '+((T+B)/2)+') rotate(-90)" text-anchor="middle">Spearman ρ</text>';
+ for(let i=0;i<=(zoom?6:5);i++){
+   const k=zoom?i/10:i;
+   html+=text(X(k),B+18,zoom?fixed(k,1):k);
+ }
+ html+=text((L+R)/2,h-5,'KL from SFT · nats per token');
+ for(const a of keys.slice(0,5)){
+  const path=items.filter(r=>r.policy===a&&isCheck(r)).sort((a,b)=>a.step-b.step);
+  if(!path.length)continue;
+  html+='<polyline points="'+[entry('sft',rm),...path].map(r=>X(r.kl)+','+Y(metric(r))).join(' ')+'" '+trace(a)+'/>';
+ }
+ if($('unc').checked)for(const r of items){
+   const x=X(r.kl),a=Y(lo(r)),b=Y(hi(r)),c=arms[r.policy][1];
+   html+='<g opacity=".55">'+line(x,a,x,b,c,1.35)+line(x-3,a,x+3,a,c)+line(x-3,b,x+3,b,c)+'</g>';
+ }
+ for(const r of items.slice().sort((a,b)=>keys.indexOf(a.policy)-keys.indexOf(b.policy)||a.step-b.step)){
+   const x=X(r.kl),y=Y(metric(r)),t=r.source==='interpolation',n=r.source==='control'?5.1:t?5:zoom?4.4:3.9;
+   html+='<g class="point" tabindex="0" role="button" data-tag="'+r.tag+'" data-rm="'+rm+'" aria-label="'+arms[r.policy][0]+', '+label(r)+', KL '+fixed(r.kl,3)+', correlation '+sg(metric(r))+'">'+
+    '<circle class="ring" cx="'+x+'" cy="'+y+'" r="8.1" fill="none" stroke="'+arms[r.policy][1]+'" stroke-width="1.5"/>'+
+    shape(r.policy,x,y,n,t)+'<circle cx="'+x+'" cy="'+y+'" r="5.8" fill="transparent"/></g>';
+ }
+ return html+'</svg>';
+}
+function points(){
+ const tip=$('tip');
+ function display(el,x,y){
+    const r=entry(el.dataset.tag,el.dataset.rm);detail(r.tag);
+    tip.innerHTML='<b>'+arms[r.policy][0]+'</b> &nbsp; '+label(r)+'<br>KL '+fixed(r.kl,4)+' &nbsp; · &nbsp; Mean EOS '+pct(r.mean_eos)+'<br>RM '+r.rm+' &nbsp; ρ '+sg(metric(r))+' &nbsp; '+ci(r);
+    tip.style.display='block';
+    tip.style.left=Math.max(6, Math.min(innerWidth-tip.offsetWidth-9,x+12))+'px';
+    tip.style.top=(y+tip.offsetHeight+20<innerHeight?y+12:Math.max(5,y-tip.offsetHeight-10))+'px';
+ }
+ for(const el of document.querySelectorAll('.point')){
+   el.onpointermove=e=>{if(e.pointerType==='mouse')display(el,e.clientX,e.clientY)};
+   el.onpointerleave=el.onblur=()=>{tip.style.display='none';detail(pinned)};
+   el.onfocus=()=>{const b=el.getBoundingClientRect();display(el,b.right,b.bottom)};
+   el.onclick=()=>{pinned=el.dataset.tag;detail(pinned);tip.style.display='none'};
+   el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();el.onclick()}else if(e.key==='Escape'){el.blur()}};
+ }
+}
+const table=(head,body)=>'<table><thead><tr>'+head.map(x=>'<th>'+x+'</th>').join('')+'</tr></thead><tbody>'+body.map(row=>'<tr>'+row.map(x=>'<td>'+x+'</td>').join('')+'</tr>').join('')+'</tbody></table>';
+const formatGap=r=>'<b>'+sg(r.difference)+'</b> <span>['+bound(r.lo)+', '+bound(r.hi)+']</span>';
+function active(r){return r.origin===$('origin').value&&r.horizon===Number($('horizon').value)}
+function paired(){
+ $('contrasts').hidden=!!mode;if(mode)return;
+ const rows=data.pairs.filter(r=>active(r)&&r.left.split('-')[0]===$('left').value&&r.right.split('-')[0]===$('right').value);
+ const steps=new Map(data.estimates.map(r=>[r.tag,r.step]));
+ const first=rows.filter(r=>r.rm==='4k').sort((a,b)=>steps.get(a.right)-steps.get(b.right));
+ $('gaps').innerHTML=table(['DPO step','PPO round','DPO KL','PPO KL','Δρ · RM 4k','Δρ · RM 104k'],
+     first.map(r=>[steps.get(r.left),steps.get(r.right),fixed(r.kl_left,3),fixed(r.kl_right,3),formatGap(r),formatGap(rows.find(s=>s.right===r.right&&s.rm==='104k'))]));
+}
+function draw(){
+ $('tip').style.display='none';mode=$('mode').value;
+ cur=data.estimates.filter(r=>active(r)&&enabled.has(r.policy)&&(r.source!=='interpolation'||$('equal').checked));
+ map=new Map(cur.map(r=>[r.tag+'_'+r.rm,r]));
+ if(!entry(pinned))pinned='sft';
+ legend();
+ $('sample').textContent=cur[0].prefixes+' prefixes · '+cur[0].questions+' questions · '+$('horizon').value+'-token horizon';
+ $('measure').textContent=!mode?'Each point gives the rank correlation across prefixes between EOS probability and the estimated reward gain from stopping.':
+    mode==='_sft_tau'?'Each policy’s EOS probabilities are ranked against the same stopping gains estimated with SFT continuations.':'SFT’s EOS probabilities are ranked against the stopping gains estimated with each policy’s own continuations.';
+ $('hollow').textContent=$('equal').checked?'Hollow markers show final adapters interpolated toward SFT.':'';
+ for(const id of ['zoom','full']){
+   $(id).innerHTML='<div class="panel"></div><div class="panel"></div>';
+   const range=scale(cur,id==='zoom');
+   rms.forEach((rm,j)=>$(id).children[j].innerHTML=panel(id,rm,range));
+ }
+ detail(pinned);points();paired();
+ const rows=cur.filter(r=>r.rm=='4k').sort((a,b)=>keys.indexOf(a.policy)-keys.indexOf(b.policy)||a.step-b.step);
+ $('rows').innerHTML=table(['Policy','Checkpoint','KL','Mean EOS','ρ · RM 4k','ρ · RM 104k'],rows.map(r=>[
+  '<button data-pin="'+r.tag+'">'+arms[r.policy][0]+'</button>',label(r),fixed(r.kl,4),pct(r.mean_eos),...[r,entry(r.tag,'104k')].map(z=>'<b>'+sg(metric(z))+'</b> <span>'+ci(z)+'</span>')]));
+ document.querySelectorAll('[data-pin]').forEach(el=>el.onclick=()=>{pinned=el.dataset.pin;detail(pinned);$('readout').scrollIntoView({block:'center'})});
+}
+$('focus').onchange=e=>{
+ const f=e.target.value;enabled=new Set(samples[f]);
+ if(f==='4k'||f==='104k'){$('left').value='dpo'+f;$('right').value='ppo'+f}
+ if(f==='human')$('left').value='human';
+ draw();
+};
+$('left').onchange=()=>{const a=$('left').value;if(a!=='human')$('right').value='ppo'+a.slice(3);paired()};
+$('right').onchange=paired;
+for(const id of ['origin','horizon','unc','equal','mode'])$(id).onchange=draw;
+let later;window.addEventListener('resize',()=>{clearTimeout(later);later=setTimeout(draw,100)});
+window.addEventListener('scroll',()=>{$('tip').style.display='none'},{passive:true});
+draw();
+</script></body></html>

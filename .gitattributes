@@ -1,0 +1,8 @@
+*.csv -text diff whitespace=cr-at-eol
+*.jsonl -text diff
+*.png binary
+*.zip binary
+*.pdf binary
+*.sh text eol=lf
+*.py text eol=lf
+*.qmd text eol=lf

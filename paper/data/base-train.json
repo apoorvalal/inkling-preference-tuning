@@ -1,0 +1,22 @@
+{
+  "size": "base",
+  "source": "answerdotai/ModernBERT-base",
+  "source_sha256": "340ac08b74eef0d7bdec2d7981a6a3d4249bf0e6aab60634b72ad02c2b8023a9",
+  "manifest_sha256": "310dba0a7a737fdd9d13db9548498a66cb039f0c98c5b2aa9d89fdcc39db97f8",
+  "device": "Intel(R) Arc(TM) Pro B60 Graphics",
+  "torch": "2.13.0+xpu",
+  "trainable": 149015040,
+  "n_train": 104551,
+  "seed": 712,
+  "epochs": 1,
+  "batch": 32,
+  "steps": 3268,
+  "peak_lr": 2.5e-05,
+  "warmup": 125,
+  "weight_decay": 0.01,
+  "pool": "mean over all nonpadding tokens",
+  "loss": "pairwise logistic",
+  "seconds": 1776.8048890709997,
+  "peak_gib": 13.906254768371582,
+  "checkpoint_sha256": "baad9c96c7096bf89d6cca3faca78d7e6b0bdc2ca0e8ac6cb7621e42a1cf3888"
+}

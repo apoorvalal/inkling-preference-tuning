@@ -1,0 +1,40 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{array}
+\newcommand{\abstractblock}[1]{\begingroup\small #1\par\endgroup\vspace{4pt}}
+\usepackage{lmodern,amsmath,amssymb,graphicx,xcolor,microtype}
+\usepackage[letterpaper,left=1.12in,right=1.12in,top=1.03in,bottom=1.05in]{geometry}
+\definecolor{ink}{HTML}{192D37}
+\definecolor{sea}{HTML}{00695F}
+\definecolor{rust}{HTML}{A34222}
+\definecolor{slate}{HTML}{425665}
+\usepackage[colorlinks=true,linkcolor=sea,urlcolor=sea,bookmarksopen=true]{hyperref}
+\input{tmp/pdfs/metadata.tex}
+\hypersetup{pdftitle={\papertitle},pdfsubject={\papersubtitle},pdfauthor={\paperauthor}}
+\pagestyle{empty}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.4pt plus .4pt}
+\setlength{\abovedisplayskip}{5pt}
+\setlength{\belowdisplayskip}{5pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{4pt}
+\setlength{\emergencystretch}{1.7em}
+\linespread{1.085}
+\raggedbottom
+\renewcommand\arraystretch{1.26}
+\newcommand\papername{\par{\sffamily\bfseries\fontsize{25}{28}\selectfont \papertitle\par}{\large\color{sea}\sffamily \papersubtitle\par}{\large\paperauthor\par}\vspace{6pt}}
+\makeatletter
+\renewcommand\section{\@startsection{section}{1}{\z@}{-1.3ex plus -.15ex}{.53ex}{\color{ink}\normalfont\sffamily\bfseries\fontsize{18}{22}\selectfont}}
+\renewcommand\subsection{\@startsection{subsection}{2}{\z@}{-.97ex}{.16ex}{\color{sea}\normalfont\sffamily\bfseries\fontsize{12.4}{15}\selectfont}}
+\makeatother
+\setcounter{secnumdepth}{-1}
+\renewenvironment{quote}{\par\begingroup\color{slate}\leftskip=12pt\rightskip=8pt\small\setlength{\parskip}{3.6pt}}{\par\endgroup}
+\newcommand{\headnote}[1]{\par\begingroup\small\sffamily\bfseries\color{sea}#1\par\endgroup\nopagebreak}
+\newcommand{\note}[1]{\vspace{-2pt}\par{\color{slate}\small\noindent #1\par}}
+\newcommand{\art}[1]{\noindent\includegraphics[width=\linewidth]{#1}\par}
+\newcommand{\tightlist}{\setlength{\itemsep}{0pt}\setlength{\parskip}{0pt}}
+\begin{document}
+\color{ink}
+\papername
+\input{tmp/pdfs/content.tex}
+\end{document}

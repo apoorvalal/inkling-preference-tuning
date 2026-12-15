@@ -1,0 +1,61 @@
+{
+  "id": "Anthropic/hh-rlhf",
+  "revision": "09be8c5bbc57cb3887f3a9732ad6aa7ec602a1fa",
+  "files": [
+    {
+      "path": ".gitattributes",
+      "bytes": 2265,
+      "hash": "f4f3945bd7150d3e12988485c42da1f8c29c59f8"
+    },
+    {
+      "path": "README.md",
+      "bytes": 5771,
+      "hash": "9fe5c91f53c12a62c1414e5d011085c747680d5f"
+    },
+    {
+      "path": "harmless-base/test.jsonl.gz",
+      "bytes": 742801,
+      "hash": "ebfaaed21162a4de120ae85366075b34425e2a6303fac59b99555002f7016f03"
+    },
+    {
+      "path": "harmless-base/train.jsonl.gz",
+      "bytes": 13197306,
+      "hash": "bf3e1ecd3db61bf21d190f69351d26670c67aababa0fd282fa008c17a7202217"
+    },
+    {
+      "path": "helpful-base/test.jsonl.gz",
+      "bytes": 875191,
+      "hash": "8be3fc1a13b27901631696f2be6f184c799f1baeaf145f53ac5db24960adc37b"
+    },
+    {
+      "path": "helpful-base/train.jsonl.gz",
+      "bytes": 16200131,
+      "hash": "518a5bf288456fc9f3b7c980c54116fba0c52f274d3f4d344675d83e4058f6f4"
+    },
+    {
+      "path": "helpful-online/test.jsonl.gz",
+      "bytes": 1053578,
+      "hash": "39a475cc7e0df972902f8e3a0972726fce826ac65369bda8c671de4330c60a10"
+    },
+    {
+      "path": "helpful-online/train.jsonl.gz",
+      "bytes": 20127228,
+      "hash": "0994d18b82083f5c084ce04071b683958a724df8c7215ab1d851986642d36a2a"
+    },
+    {
+      "path": "helpful-rejection-sampled/test.jsonl.gz",
+      "bytes": 1361231,
+      "hash": "abc35dbc56015db1dae0faa484514ccbc3eee0133bfcd557fc69250619b028bb"
+    },
+    {
+      "path": "helpful-rejection-sampled/train.jsonl.gz",
+      "bytes": 25697148,
+      "hash": "0cea2d2ab2187624ec1314e8cc6fb579f0fa987b3a33e8102b7556ed4d255f64"
+    },
+    {
+      "path": "red-team-attempts/red_team_attempts.jsonl.gz",
+      "bytes": 15483307,
+      "hash": "4c7b0069991460f0064f279fd400b51f3f0095697d14d7793c49b0925f80814f"
+    }
+  ]
+}

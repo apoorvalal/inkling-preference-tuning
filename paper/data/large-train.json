@@ -1,0 +1,22 @@
+{
+  "size": "large",
+  "source": "answerdotai/ModernBERT-large",
+  "source_sha256": "44510fec5d3a81a1877f225637b869495f18e55f6f23a09abb9be0acc030295f",
+  "manifest_sha256": "310dba0a7a737fdd9d13db9548498a66cb039f0c98c5b2aa9d89fdcc39db97f8",
+  "device": "NVIDIA GeForce RTX 5070",
+  "torch": "2.13.0",
+  "trainable": 394782720,
+  "n_train": 104551,
+  "seed": 712,
+  "epochs": 1,
+  "batch": 32,
+  "steps": 3268,
+  "peak_lr": 1.5e-05,
+  "warmup": 125,
+  "weight_decay": 0.01,
+  "pool": "mean over all nonpadding tokens",
+  "loss": "pairwise logistic",
+  "seconds": 1759.5251089289995,
+  "peak_gib": 9.051048755645752,
+  "checkpoint_sha256": "2c358b1ce45edef548352d3ffd523c24b38c1eec8ce2a92fd687367cb73d4f05"
+}

@@ -1,0 +1,8 @@
+# Install a device-specific PyTorch build with its Triton dependency first.
+accelerate==1.16.0
+huggingface_hub==2.5.0
+numpy==2.5.5
+safetensors==0.8.0
+scipy==1.18.1
+tokenizers==0.23.3
+transformers==5.25.1
